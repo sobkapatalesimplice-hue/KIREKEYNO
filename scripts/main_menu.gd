@@ -37,4 +37,4 @@ func _ready() -> void:
 	add_child(start_button)
 
 func _on_start_pressed() -> void:
-	print("Nouvelle partie : a construire a l'etape suivante !")
+	SceneTransition.goto_scene("res://scenes/bunker.tscn")
