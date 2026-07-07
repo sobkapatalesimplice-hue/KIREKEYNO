@@ -8,6 +8,15 @@ on:
 env:
   GODOT_VERSION: 4.7
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   build-web:
     runs-on: ubuntu-latest
@@ -37,8 +46,18 @@ jobs:
       - name: Exporter la version Web
         run: ./godot --headless --export-release "Web" build/web/index.html
 
-      - name: Deployer sur GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Preparer l'artefact Pages
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build/web
+          path: build/web
+
+  deploy:
+    needs: build-web
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
